@@ -122,6 +122,10 @@ const shortLinkAsRePattern string = `\{\{\s*link_as\(["']` + urlPathPattern + `[
 
 var shortLinkAsRe *regexp.Regexp = regexp.MustCompile(shortLinkAsRePattern)
 
+// difficulties are the values a problem.md may declare as its difficulty;
+// ChallengeMetadata.Difficulty is empty when it declares none.
+var difficulties = []string{"easy", "medium", "hard"}
+
 func (m *Manager) validateMetadata(md *ChallengeMetadata) error {
 	// Every problem is reported, so an author with several sees them all.
 	var problems []error
@@ -133,6 +137,12 @@ func (m *Manager) validateMetadata(md *ChallengeMetadata) error {
 	// Require a challenge name
 	if md.Name == "" {
 		lastErr = note(fmt.Errorf("challenge file missing name: %s", md.Path))
+		m.log.error(lastErr)
+	}
+
+	if md.Difficulty != "" && !slices.Contains(difficulties, md.Difficulty) {
+		lastErr = note(fmt.Errorf("invalid difficulty '%s' (must be one of %s): %s",
+			md.Difficulty, strings.Join(difficulties, ", "), md.Path))
 		m.log.error(lastErr)
 	}
 

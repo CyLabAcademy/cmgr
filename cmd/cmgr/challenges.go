@@ -63,6 +63,9 @@ func displayChallengeInfo(mgr *cmgr.Manager, args []string) int {
 		fmt.Printf("    Challenge Type: %s\n", cMeta.ChallengeType)
 		fmt.Printf("    Category: %s\n", cMeta.Category)
 		fmt.Printf("    Points: %d\n", cMeta.Points)
+		if cMeta.Difficulty != "" {
+			fmt.Printf("    Difficulty: %s\n", cMeta.Difficulty)
+		}
 		switch cMeta.DeliveryType {
 		case cmgr.DeliveryArtifactOnly:
 			fmt.Printf("    Delivery: artifacts only (no instance launched)\n")

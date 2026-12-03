@@ -129,7 +129,7 @@ func (m *Manager) loadMarkdownChallenge(path string, info os.FileInfo) (*Challen
 		// Text that is not a '- key: value' line, or a value that does not
 		// parse, fails the load rather than leaving a field at its zero value.
 		// An unknown key is ignored, so that a problem.md written for a newer
-		// loader (cork's difficulty, say) still loads.
+		// loader still loads.
 		if match == nil {
 			err = fmt.Errorf("unrecognized metadata text on line %d (header lines are '- key: value'): %s", idx, path)
 			m.log.error(err)
@@ -152,6 +152,8 @@ func (m *Manager) loadMarkdownChallenge(path string, info os.FileInfo) (*Challen
 			md.Points, valueErr = strconv.Atoi(match[2])
 		case "maxusers":
 			md.MaxUsers, valueErr = strconv.Atoi(match[2])
+		case "difficulty":
+			md.Difficulty = strings.ToLower(match[2])
 		default:
 			m.log.warnf("ignoring unrecognized top-level attribute '%s' on line %d: %s", match[1], idx, path)
 		}

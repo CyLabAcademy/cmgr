@@ -743,11 +743,46 @@ func TestLoadMarkdownChallengeFailsOnBadHeaderValue(t *testing.T) {
 
 // An unknown key, such as one a newer loader understands, is ignored.
 func TestLoadMarkdownChallengeIgnoresUnknownHeaderKey(t *testing.T) {
-	md, err := loadHeaderFixture(t, "- Points: 50\n- Difficulty: easy\n")
+	md, err := loadHeaderFixture(t, "- Points: 50\n- Unknown: value\n")
 	if err != nil {
 		t.Fatalf("load failed: %s", err)
 	}
 	if md.Points != 50 {
 		t.Fatalf("points = %d, want 50", md.Points)
+	}
+}
+
+// TestDifficulty verifies that a declared difficulty is read in any case and
+// stored lower-cased, and that validation admits only the three levels or
+// none at all.
+func TestDifficulty(t *testing.T) {
+	md, err := loadHeaderFixture(t, "- Difficulty: Hard\n")
+	if err != nil {
+		t.Fatalf("loadMarkdownChallenge failed: %s", err)
+	}
+	if md.Difficulty != "hard" {
+		t.Errorf("expected difficulty 'hard', got %q", md.Difficulty)
+	}
+
+	mgr := newTestManager()
+	for _, tc := range []struct {
+		difficulty string
+		valid      bool
+	}{
+		{"", true},
+		{"easy", true},
+		{"medium", true},
+		{"hard", true},
+		{"insane", false},
+		{"1", false},
+	} {
+		md := &ChallengeMetadata{Name: "Difficulty Challenge", Difficulty: tc.difficulty}
+		err := mgr.validateMetadata(md)
+		if tc.valid && err != nil {
+			t.Errorf("difficulty %q: expected valid, got %s", tc.difficulty, err)
+		}
+		if !tc.valid && err == nil {
+			t.Errorf("difficulty %q: expected an error, got nil", tc.difficulty)
+		}
 	}
 }

@@ -10,7 +10,7 @@ require (
 	github.com/mattn/go-sqlite3 v1.14.55
 	github.com/moby/moby/api v1.57.1
 	github.com/moby/moby/client v0.6.4
-	github.com/yuin/goldmark v1.8.7
+	github.com/yuin/goldmark v1.8.8
 	go.yaml.in/yaml/v3 v3.0.6
 	golang.org/x/net v0.65.0
 )
